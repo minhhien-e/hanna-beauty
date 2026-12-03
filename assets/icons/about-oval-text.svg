@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="250" viewBox="0 0 460 250" fill="none">
+  <defs>
+    <!-- 2-revolution counter-clockwise ellipse (left -> bottom/front -> right -> top/back) -->
+    <!-- Circumference C ≈ 885.4px for rx=200, ry=64 -->
+    <path
+      id="aboutOrbitPath"
+      d="M 30,125 A 200,64 0 1,0 430,125 A 200,64 0 1,0 30,125 A 200,64 0 1,0 430,125 A 200,64 0 1,0 30,125"
+    />
+
+    <!-- Split orbit into back (top) half and front (bottom) half in orbit-local space -->
+    <clipPath id="orbitBackClip">
+      <rect x="0" y="0" width="460" height="125" />
+    </clipPath>
+    <clipPath id="orbitFrontClip">
+      <rect x="0" y="125" width="460" height="125" />
+    </clipPath>
+
+    <!-- Oval matching about-hand.png (268x393 rotated 30.68deg, centered at x=230, y=129 in SVG space for top: 49%) -->
+    <mask id="hideBehindHand">
+      <rect x="0" y="0" width="460" height="250" fill="#ffffff" />
+      <ellipse cx="230" cy="129" rx="133" ry="195" transform="rotate(30.68 230 129)" fill="#000000" />
+    </mask>
+
+    <clipPath id="overHandClip">
+      <ellipse cx="230" cy="129" rx="133" ry="195" transform="rotate(30.68 230 129)" />
+    </clipPath>
+
+    <style>
+      .orbit-txt {
+        font-family: 'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif;
+        font-size: 13.5px;
+        font-weight: 600;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+      }
+    </style>
+  </defs>
+
+  <!-- 1. Back/Top Arc: visible only outside the oval hand photo -->
+  <g mask="url(#hideBehindHand)">
+    <g transform="rotate(20 230 125)" clip-path="url(#orbitBackClip)">
+      <text class="orbit-txt" fill="#687152" dy="4">
+        <textPath href="#aboutOrbitPath" startOffset="0%" textLength="885" lengthAdjust="spacing">TINH TẾ&#160;&#160;✦&#160;&#160;PHONG CÁCH&#160;&#160;✦&#160;&#160;SẮC ĐẸP&#160;&#160;✦&#160;&#160;TINH TẾ&#160;&#160;✦&#160;&#160;PHONG CÁCH&#160;&#160;✦&#160;&#160;SẮC ĐẸP&#160;&#160;✦&#160;&#160;<animate attributeName="startOffset" from="0%" to="50%" dur="20s" repeatCount="indefinite" /></textPath>
+      </text>
+    </g>
+  </g>
+
+  <!-- 2. Front/Bottom Arc (Outside hand photo: dark olive #687152) -->
+  <g transform="rotate(20 230 125)" clip-path="url(#orbitFrontClip)">
+    <text class="orbit-txt" fill="#687152" dy="4">
+      <textPath href="#aboutOrbitPath" startOffset="0%" textLength="885" lengthAdjust="spacing">TINH TẾ&#160;&#160;✦&#160;&#160;PHONG CÁCH&#160;&#160;✦&#160;&#160;SẮC ĐẸP&#160;&#160;✦&#160;&#160;TINH TẾ&#160;&#160;✦&#160;&#160;PHONG CÁCH&#160;&#160;✦&#160;&#160;SẮC ĐẸP&#160;&#160;✦&#160;&#160;<animate attributeName="startOffset" from="0%" to="50%" dur="20s" repeatCount="indefinite" /></textPath>
+    </text>
+  </g>
+
+  <!-- 3. Front/Bottom Arc (Over hand photo: luminous cream #F9FFEB) -->
+  <g clip-path="url(#overHandClip)">
+    <g transform="rotate(20 230 125)" clip-path="url(#orbitFrontClip)">
+      <text class="orbit-txt" fill="#F9FFEB" dy="4">
+        <textPath href="#aboutOrbitPath" startOffset="0%" textLength="885" lengthAdjust="spacing">TINH TẾ&#160;&#160;✦&#160;&#160;PHONG CÁCH&#160;&#160;✦&#160;&#160;SẮC ĐẸP&#160;&#160;✦&#160;&#160;TINH TẾ&#160;&#160;✦&#160;&#160;PHONG CÁCH&#160;&#160;✦&#160;&#160;SẮC ĐẸP&#160;&#160;✦&#160;&#160;<animate attributeName="startOffset" from="0%" to="50%" dur="20s" repeatCount="indefinite" /></textPath>
+      </text>
+    </g>
+  </g>
+</svg>
