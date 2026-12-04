@@ -5,7 +5,8 @@ class FileUtils
     private static $allowedTypes = [
         'image/jpeg' => 'jpg',
         'image/png' => 'png',
-        'image/webp' => 'webp'
+        'image/webp' => 'webp',
+        'image/gif' => 'gif',
     ];
     public static function uploadFiles(array $files): array
     {
@@ -15,20 +16,20 @@ class FileUtils
         $uploadedFiles = [];
 
         // 1. Kiểm tra lỗi upload
-        if ($files['error'] !== UPLOAD_ERR_OK) {
+        if (($files['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
             return [];
         }
 
         // 2. Kiểm tra dung lượng
         if ($files['size'] > 5 * 1024 * 1024) {
-            throw new LengthException('File quá lơn');
+            throw new LengthException('File quá lớn (tối đa 5MB)');
         }
         // 3. Kiểm tra MIME type thực tế
         $imgInfo = @getimagesize($files['tmp_name']);
         $mimeType = $imgInfo['mime'] ?? '';
 
         if (!isset(self::$allowedTypes[$mimeType])) {
-            throw new InvalidArgumentException('Định dạng ko phù hợp');
+            throw new InvalidArgumentException('Định dạng ảnh không phù hợp (chỉ hỗ trợ JPG, PNG, WEBP, GIF)');
         }
         // 4. Tạo tên file mới
         $extension = self::$allowedTypes[$mimeType];

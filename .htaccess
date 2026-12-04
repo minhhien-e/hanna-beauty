@@ -1,0 +1,8 @@
+RewriteEngine On
+
+# Không rewrite nếu là file hoặc thư mục thật (ảnh, CSS, JS, uploads...)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Chuyển toàn bộ request còn lại về index.php (giữ nguyên query string)
+RewriteRule ^ index.php [QSA,L]

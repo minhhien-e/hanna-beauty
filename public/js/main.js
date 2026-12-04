@@ -13,15 +13,15 @@
 
   function normalizeHomeAnchorLinks($container) {
     const onHome =
-      /(?:^|\/)(?:home|index)\.(?:php|html?)$/i.test(window.location.pathname) ||
+      /(?:^|\/)(?:home|index)(?:\.(?:php|html?))?$/i.test(window.location.pathname) ||
       window.location.pathname === '/';
     if (!onHome) return;
 
     $container
-      .find('a[href^="/views/home/index.php#"], a[href^="/views/home.php#"], a[href^="home.php#"], a[href^="index.php#"], a[href^="home.html#"], a[href^="index.html#"]')
+      .find('a[href^="/#"], a[href^="/index.php#"], a[href^="/views/home/index.php#"], a[href^="index.php#"]')
       .each(function () {
         const href = $(this).attr('href');
-        $(this).attr('href', href.replace(/^(?:\/views\/(?:home\/)?)?(?:home|index)\.(?:php|html?)/, ''));
+        $(this).attr('href', href.replace(/^(?:(?:\/views\/home)?\/?index\.php|\/)(?=#)/, ''));
       });
   }
 
@@ -417,14 +417,14 @@
       getActiveSlot: () => (window.innerWidth >= 992 ? 1 : 0),
     });
 
-    if (!slider) return;
-
     $track.on('click', '.featured-card', function (e) {
-      if (slider.isJustDragged()) return;
+      if (slider && slider.isJustDragged()) return;
+      const href = $(this).attr('data-href');
+      if (!href) return;
       if (e.ctrlKey || e.metaKey) {
-        window.open('/index.php/service-detail', '_blank', 'noopener');
+        window.open(href, '_blank', 'noopener');
       } else {
-        window.location.href = '/index.php/service-detail';
+        window.location.href = href;
       }
     });
   }
@@ -485,7 +485,7 @@
 
       // Clicking the active (centered) service card navigates to its link
       $track.on('click', '.service-card', function (e) {
-        if (slider.isJustDragged() || $(e.target).closest('a, button').length) return;
+        if ((slider && slider.isJustDragged()) || $(e.target).closest('a, button').length) return;
         const $card = $(this);
         if (!$card.hasClass('is-active')) return;
         const href = $card.find('.service-card__link').attr('href');
@@ -1421,6 +1421,7 @@
      ========================================================================== */
   $(function () {
     loadPartials().always(() => {
+      normalizeHomeAnchorLinks($(document));
       initNavActiveState();
       initAboutOpacityFade();
     });

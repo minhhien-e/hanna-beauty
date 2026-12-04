@@ -18,6 +18,11 @@ class ServiceService
         return $this->serviceRepository->findAll();
     }
 
+    public function getServicesByCategoryId(int $categoryId): array
+    {
+        return $this->serviceRepository->findByCategoryId($categoryId);
+    }
+
     public function getService(string $serviceName): ?Service
     {
         if ($serviceName !== '') {
@@ -51,8 +56,26 @@ class ServiceService
 
     public function create(array $data, array $mainImageFile, ?array $galleryFiles = null): ?Service
     {
+        $categoryId = (int) ($data['category_id'] ?? 0);
+        if ($categoryId <= 0) {
+            throw new InvalidArgumentException('Vui lòng chọn danh mục cho dịch vụ');
+        }
+
+        $name = trim((string) ($data['name'] ?? ''));
+        if ($name === '') {
+            throw new InvalidArgumentException('Vui lòng nhập tên dịch vụ');
+        }
+
+        $price = (int) ($data['price'] ?? -1);
+        if ($price < 0) {
+            throw new InvalidArgumentException('Giá dịch vụ không hợp lệ');
+        }
+
         $mainUploaded = FileUtils::uploadFiles($mainImageFile);
         $mainImagePath = $mainUploaded[0] ?? '';
+        if ($mainImagePath === '') {
+            throw new InvalidArgumentException('Vui lòng chọn ảnh chính cho dịch vụ');
+        }
 
         $galleryPaths = [];
         if ($galleryFiles !== null && isset($galleryFiles['name']) && is_array($galleryFiles['name'])) {
@@ -73,13 +96,13 @@ class ServiceService
         }
 
         return $this->serviceRepository->create(
-            (int) ($data['category_id'] ?? 0),
-            (string) ($data['name'] ?? ''),
-            (int) ($data['price'] ?? 0),
+            $categoryId,
+            $name,
+            $price,
             $mainImagePath,
             $galleryPaths,
-            (string) ($data['description'] ?? ''),
-            (string) ($data['content'] ?? '')
+            trim((string) ($data['description'] ?? '')),
+            trim((string) ($data['content'] ?? ''))
         );
     }
 

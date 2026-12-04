@@ -23,6 +23,19 @@ class ServiceRepository
     }
 
 
+    public function findByCategoryId(int $categoryId): array
+    {
+        $sql = "SELECT id, category_id, name, price, main_image, images, description, content
+                FROM services
+                WHERE category_id = :category_id
+                ORDER BY id ASC";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute(['category_id' => $categoryId]);
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        return array_map(fn(array $row) => $this->mapRowToService($row), $rows);
+    }
+
     public function findByName(string $name): ?Service
     {
         $sql = "SELECT id, category_id, name, price, main_image, images, description, content

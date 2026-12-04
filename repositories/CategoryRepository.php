@@ -48,11 +48,13 @@ class CategoryRepository
         return null;
     }
 
-    public function delete(int $id): void
+    public function delete(int $id): bool
     {
         $sql = "DELETE FROM categories WHERE id = :id";
         $stmt = $this->conn->prepare($sql);
         $stmt->execute(['id' => $id]);
+
+        return $stmt->rowCount() > 0;
     }
 
     private function mapRowToCategory(array $row): Category

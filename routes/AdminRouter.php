@@ -2,7 +2,9 @@
 
 require_once __DIR__ . '/../repositories/CategoryRepository.php';
 require_once __DIR__ . '/../repositories/ServiceRepository.php';
-require_once __DIR__ . '/../controllers/AdminController.php';
+require_once __DIR__ . '/../controllers/Admin/DashboardController.php';
+require_once __DIR__ . '/../controllers/Admin/CategoryController.php';
+require_once __DIR__ . '/../controllers/Admin/ServiceController.php';
 
 class AdminRouter
 {
@@ -15,30 +17,61 @@ class AdminRouter
 
     public function handle(string $method, string $path): void
     {
-        if ($method === 'GET' && ($path === '/index.php/admin' || $path === '/index.php/admin/')) {
+        // Trang Dashboard Admin
+        if ($method === 'GET' && $path === '/admin') {
             $categoryRepo = new CategoryRepository($this->conn);
             $serviceRepo = new ServiceRepository($this->conn);
 
-            $controller = new AdminController(
+            $controller = new AdminDashboardController(
                 new CategoryService($categoryRepo),
                 new ServiceService($serviceRepo)
             );
             $controller->index();
             exit;
-        } elseif (
-            $method === 'DELETE' &&
-            preg_match('#^/index\.php/services/(\d+)$#', $path, $matches)
-        ) {
-            $id = (int) $matches[1];
-            $serviceRepo = new ServiceRepository($this->conn);
-            $controller = new ServiceController(new ServiceService($serviceRepo));
-            $controller->deleteService($id);
-            exit;
-        } elseif ($method === 'POST' && $path === '/index.php/admin/category') {
-            $categoryRepo = new CategoryRepository($this->conn);
-            $controller = new CategoryController(new CategoryService($categoryRepo));
-            $controller->createCategory();
+        }
+
+        // Admin Category APIs
+        if ($method === 'GET' && $path === '/admin/categories') {
+            $this->makeCategoryController()->getCategories();
             exit;
         }
+
+        if ($method === 'POST' && ($path === '/admin/categories' || $path === '/admin/category')) {
+            $this->makeCategoryController()->createCategory();
+            exit;
+        }
+
+        if ($method === 'DELETE' && preg_match('#^/admin/categories/(\d+)$#', $path, $matches)) {
+            $this->makeCategoryController()->deleteCategory((int) $matches[1]);
+            exit;
+        }
+
+        // Admin Service APIs
+        if ($method === 'GET' && $path === '/admin/services') {
+            $this->makeServiceController()->getServices();
+            exit;
+        }
+
+        if ($method === 'POST' && ($path === '/admin/services' || $path === '/admin/service')) {
+            $this->makeServiceController()->createService();
+            exit;
+        }
+
+        if ($method === 'DELETE' && preg_match('#^/admin/services/(\d+)$#', $path, $matches)) {
+            $this->makeServiceController()->deleteService((int) $matches[1]);
+            exit;
+        }
+    }
+
+    private function makeCategoryController(): AdminCategoryController
+    {
+        $categoryRepo = new CategoryRepository($this->conn);
+        return new AdminCategoryController(new CategoryService($categoryRepo));
+    }
+
+    private function makeServiceController(): AdminServiceController
+    {
+        $serviceRepo = new ServiceRepository($this->conn);
+        return new AdminServiceController(new ServiceService($serviceRepo));
     }
 }

@@ -25,18 +25,26 @@ class CategoryService
 
     public function create(array $data, array $file): ?Category
     {
+        $name = trim((string) ($data['name'] ?? ''));
+        if ($name === '') {
+            throw new InvalidArgumentException('Vui lòng nhập tên danh mục');
+        }
+
         $image = FileUtils::uploadFiles($file);
         $imagePath = $image[0] ?? '';
+        if ($imagePath === '') {
+            throw new InvalidArgumentException('Vui lòng chọn ảnh đại diện cho danh mục');
+        }
 
         return $this->categoryRepository->create(
-            (string) ($data['name'] ?? ''),
+            $name,
             $imagePath,
-            (string) ($data['description'] ?? '')
+            trim((string) ($data['description'] ?? ''))
         );
     }
 
-    public function delete(int $id): void
+    public function delete(int $id): bool
     {
-        $this->categoryRepository->delete($id);
+        return $this->categoryRepository->delete($id);
     }
 }

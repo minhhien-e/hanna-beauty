@@ -1,26 +1,23 @@
 <?php
 
-require_once __DIR__ . '/../services/CategoryService.php';
+require_once __DIR__ . '/../utils/ResponseWrapper.php';
 
 class BaseController
 {
-    protected ?CategoryService $categoryService;
-
-    public function __construct(?CategoryService $categoryService = null)
+    protected function render(string $view, array $data = [], string $layout = 'user'): void
     {
-        $this->categoryService = $categoryService;
+        extract($data, EXTR_SKIP);
+        $content = __DIR__ . '/../views/' . $view . '.php';
+        require __DIR__ . '/../views/index.php';
     }
 
-    protected function render(string $view, array $data = []): void
+    protected function json(?array $data, bool $success = true, ?string $error = null, int $statusCode = 200): void
     {
-        if (!isset($data['categories']) && $this->categoryService !== null) {
-            $categories = array_map(
-                fn($c) => $c->toArray(),
-                $this->categoryService->getAllCategories()
-            );
-        }
-
-        extract($data);
-        require __DIR__ . '/../views/' . $view . '.php';
+        http_response_code($statusCode);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(
+            ResponseWrapper::wrap($data, $success, $error),
+            JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+        );
     }
 }

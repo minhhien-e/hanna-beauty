@@ -1,7 +1,7 @@
 <?php
 
 require_once __DIR__ . '/../repositories/CategoryRepository.php';
-require_once __DIR__ . '/../controllers/CategoryController.php';
+require_once __DIR__ . '/../controllers/Admin/CategoryController.php';
 
 class CategoryRouter
 {
@@ -12,22 +12,12 @@ class CategoryRouter
         $this->conn = $conn;
     }
 
-    public function handle($method, $path)
+    public function handle(string $method, string $path): void
     {
-        if ($method === 'GET' && $path === '/index.php/categories') {
+        if ($method === 'GET' && $path === '/categories') {
             $categoryRepo = new CategoryRepository($this->conn);
-            $service = new CategoryService($categoryRepo);
-
-            $controller = new CategoryController($service);
+            $controller = new AdminCategoryController(new CategoryService($categoryRepo));
             $controller->getCategories();
-            exit;
-        } elseif ($method === 'DELETE' && preg_match('#^/index\.php/categories/(\d+)$#', $path, $matches)) {
-            $id = (int) $matches[1];
-            $categoryRepo = new CategoryRepository($this->conn);
-            $service = new CategoryService($categoryRepo);
-
-            $controller = new CategoryController($service);
-            $controller->deleteCategory($id);
             exit;
         }
     }

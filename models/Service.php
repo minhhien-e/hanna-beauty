@@ -1,18 +1,20 @@
 <?php
+require_once __DIR__ . "/base/HasImage.php";
+require_once __DIR__ . "/base/BaseEntity.php";
+require_once __DIR__ . "/base/HasName.php";
+require_once __DIR__ . "/base/HasDescription.php";
 
-class Service
+class Service extends BaseEntity
 {
-    private ?int $id;
+    use HasName, HasImage, HasDescription;
+
     private int $categoryId;
-    private string $name;
     private int $price;
-    private string $mainImage;
     private array $images;
-    private string $description;
     private string $content;
 
     public function __construct(
-        int $id,
+        ?int $id = null,
         int $categoryId = 0,
         string $name = '',
         int $price = 0,
@@ -21,19 +23,15 @@ class Service
         string $description = '',
         string $content = ''
     ) {
-        $this->id = $id;
+        parent::__construct($id);
+
         $this->categoryId = $categoryId;
         $this->name = $name;
         $this->price = $price;
-        $this->mainImage = $mainImage;
+        $this->image = $mainImage;
         $this->images = $images;
         $this->description = $description;
         $this->content = $content;
-    }
-
-    public function getId(): ?int
-    {
-        return $this->id;
     }
 
     public function getCategoryId(): int
@@ -46,11 +44,6 @@ class Service
         $this->categoryId = $categoryId;
     }
 
-    public function getName(): string
-    {
-        return $this->name;
-    }
-
     public function getPrice(): int
     {
         return $this->price;
@@ -58,17 +51,12 @@ class Service
 
     public function getMainImage(): string
     {
-        return $this->mainImage;
+        return $this->image;
     }
 
     public function getImages(): array
     {
         return $this->images;
-    }
-
-    public function getDescription(): string
-    {
-        return $this->description;
     }
 
     public function getContent(): string
@@ -83,7 +71,7 @@ class Service
             'category_id' => $this->categoryId,
             'name' => $this->name,
             'price' => $this->price,
-            'main_image' => $this->mainImage,
+            'main_image' => $this->image,
             'images' => $this->images,
             'description' => $this->description,
             'content' => $this->content,
